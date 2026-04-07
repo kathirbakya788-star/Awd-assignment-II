@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Job Portal</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #111;
+      color: white;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    input, select {
+      padding: 10px;
+      margin: 10px;
+      background: #222;
+      color: white;
+      border: 1px solid #444;
+      border-radius: 6px;
+    }
+
+    #jobs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .card {
+      background: #222;
+      padding: 15px;
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      background: #333;
+      transform: scale(1.02);
+    }
+
+    img {
+      width: 100%;
+      height: 120px;
+      background: gray;
+      border-radius: 8px;
+    }
+
+    button {
+      padding: 6px;
+      margin-top: 5px;
+      cursor: pointer;
+    }
+
+    #savedJobs {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>💼 Job Portal</h1>
+
+<!-- Filters -->
+<input type="text" id="search" placeholder="Search jobs...">
+
+<select id="companyFilter">
+  <option value="">All Companies</option>
+</select>
+
+<select id="roleFilter">
+  <option value="">All Roles</option>
+  <option value="Frontend">Frontend</option>
+  <option value="Backend">Backend</option>
+  <option value="Fullstack">Fullstack</option>
+</select>
+
+<!-- Job Cards -->
+<div id="jobs"></div>
+
+<!-- Saved Jobs -->
+<div id="savedJobs">
+  <h2>⭐ Saved Jobs</h2>
+  <ul id="savedList"></ul>
+</div>
+
+<script>
+let jobs = [
+  {id:1, title:"Frontend Developer", company:"Google", salary:"₹10 LPA", location:"Bangalore", role:"Frontend"},
+  {id:2, title:"Backend Developer", company:"Amazon", salary:"₹12 LPA", location:"Hyderabad", role:"Backend"},
+  {id:3, title:"Fullstack Developer", company:"Microsoft", salary:"₹15 LPA", location:"Chennai", role:"Fullstack"},
+  {id:4, title:"Frontend Engineer", company:"Infosys", salary:"₹6 LPA", location:"Pune", role:"Frontend"},
+  {id:5, title:"Backend Engineer", company:"TCS", salary:"₹5 LPA", location:"Mumbai", role:"Backend"}
+];
+
+let savedJobs = [];
+
+function renderJobs(jobList) {
+  const container = document.getElementById("jobs");
+  container.innerHTML = "";
+
+  jobList.forEach(job => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <img src="https://via.placeholder.com/150">
+      <h3>${job.title}</h3>
+      <p>${job.company}</p>
+      <p>${job.salary}</p>
+      <p>${job.location}</p>
+      <button onclick="saveJob(${job.id})">Save Job</button>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+function saveJob(id) {
+  const job = jobs.find(j => j.id === id);
+  if (!savedJobs.includes(job)) {
+    savedJobs.push(job);
+    updateSaved();
+  }
+}
+
+function updateSaved() {
+  const list = document.getElementById("savedList");
+  list.innerHTML = "";
+
+  savedJobs.forEach(job => {
+    const li = document.createElement("li");
+    li.innerText = job.title + " - " + job.company;
+    list.appendChild(li);
+  });
+}
+
+function filterJobs() {
+  let search = document.getElementById("search").value.toLowerCase();
+  let company = document.getElementById("companyFilter").value;
+  let role = document.getElementById("roleFilter").value;
+
+  let filtered = jobs.filter(job =>
+    job.title.toLowerCase().includes(search) &&
+    (company === "" || job.company === company) &&
+    (role === "" || job.role === role)
+  );
+
+  renderJobs(filtered);
+}
+
+function populateCompanies() {
+  let companies = [...new Set(jobs.map(j => j.company))];
+  let dropdown = document.getElementById("companyFilter");
+
+  companies.forEach(c => {
+    dropdown.innerHTML += `<option value="${c}">${c}</option>`;
+  });
+}
+
+document.getElementById("search").addEventListener("input", filterJobs);
+document.getElementById("companyFilter").addEventListener("change", filterJobs);
+document.getElementById("roleFilter").addEventListener("change", filterJobs);
+
+populateCompanies();
+renderJobs(jobs);
+</script>
+
+</body>
+</html>
